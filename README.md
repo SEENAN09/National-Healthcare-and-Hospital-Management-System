@@ -1,116 +1,78 @@
-# National Healthcare and Hospital Management System
+# National Healthcare Management System — Web Demonstration
 
-A Database Management Systems semester project at Bahria University,
-Islamabad. The application connects a national healthcare facility registry
-to the daily operations of individual hospitals and clinics.
+A Flask + Microsoft SQL Server demonstration interface built for the supplied `NationalHealthcare` SQL Server schema.
 
-## Authors
-- Abdullah Mehmood (01-134251-009)
-- Seenan Bin Wahid (01-134251-078)
+## Requirements
+- Windows 10/11
+- Python 3.10+
+- Microsoft SQL Server Express and SSMS
+- ODBC Driver 18 for SQL Server
 
-## Features
-- Browse facilities by province and district and open a facility dashboard.
-- Register patients in a shared directory and manage facility departments,
-  staff, appointments, and outpatient, inpatient, and emergency encounters.
-- Record consultations, diagnoses, prescriptions, lab orders, and procedures.
-- Manage wards, beds, inpatient admissions, discharges, invoices, payments,
-  inventory, and stock movements.
-- View facility activity, appointments, admissions, revenue, outstanding
-  balances, and items at or below their reorder level.
-- Use stored procedures for admission, discharge, payment, and stock issue.
-
-## Technology
-Python, Flask, Jinja templates, HTML/CSS, pyodbc, and Microsoft SQL Server.
-The base schema contains 35 tables, including the national registry,
-clinical records, billing, and inventory. SSMS is used to install the
-database and run the SQL demonstrations.
-
-## Project files
-| File | Purpose |
-| --- | --- |
-| `app.py` | Flask routes and database integration |
-| `templates/` | HTML pages rendered by Flask |
-| `static/` | CSS and static frontend assets |
-| `requirements.txt` | Python dependencies |
-| `.env.example` | Example local connection settings |
-| `DBMSfinalproj(1).sql` | Base schema and reference data |
-| `Additional_Constraints.sql` | 13 additional CHECK constraints |
-| `Views_Reports_Transactions.sql` | Five reporting views and four procedures |
-| `DBMS HOSPITAL.sql` | Earlier sample data and SSMS demonstrations |
-
-## Local setup
-1. Install Python 3.10 or later, SQL Server Express, SQL Server Management
-   Studio, and Microsoft ODBC Driver 18 for SQL Server.
-
-2. In SSMS, prepare the NationalHealthcare database. For a fresh install,
-   use DBMSfinalproj(1).sql. In a working copy of the script, remove the
-   initial unconditional CREATE DATABASE NationalHealthcare and the USE
-   NationalHealthcare immediately after it. The later guarded block
-   handles database creation and selection. If the full base schema is
-   already installed, skip this script.
-
-3. Run Additional_Constraints.sql and Views_Reports_Transactions.sql
-   against NationalHealthcare. The latter supplies the views and
-   procedures used by Reports and Transactions.
-
-4. From Command Prompt in the project folder, run:
-
-
+## Setup
+1. Extract this ZIP to a folder.
+2. Open Command Prompt in that folder.
+3. Create and activate a virtual environment:
    ```bat
-   py -3 -m venv venv
+   python -m venv venv
    venv\Scripts\activate.bat
-   python -m pip install -r requirements.txt
    ```
-
-5. Copy .env.example to .env if you do not have a local .env file. In .env,
-   use the exact server name shown in your SSMS connection window.
-   For a typical local SQL Server Express instance with Windows login:
-
-
-   ```dotenv
-   DB_SERVER=.\SQLEXPRESS
+4. Install packages:
+   ```bat
+   pip install -r requirements.txt
+   ```
+5. Copy `.env.example` to `.env` and confirm the SQL Server settings. Typical local settings:
+   ```text
+   DB_SERVER=.\\SQLEXPRESS
    DB_NAME=NationalHealthcare
    DB_DRIVER=ODBC Driver 18 for SQL Server
    DB_TRUSTED_CONNECTION=yes
+   FLASK_SECRET_KEY=change-this-demo-key
    ```
-
-   Set FLASK_SECRET_KEY to a unique local secret. Run the application
-   under a Windows account that can access the database.
-
-6. Start the application and open [http://127.0.0.1:5000](http://127.0.0.1:5000) in your browser:
-
-
+6. Confirm your database and tables exist in SSMS. This website does not create or drop database tables.
+7. Start the website:
    ```bat
    python app.py
    ```
+8. Open http://127.0.0.1:5000
 
-   Keep the terminal open while using the site. Press Ctrl+C to stop it.
+## Included areas
+- National dashboard, province directory and hospital directory
+- Hospital dashboard with hospital-scoped activity
+- Patient directory and registration
+- Departments, staff, appointments, encounters (OPD/IPD/Emergency), consultations and diagnoses
+- Wards, beds, admissions and discharges
+- Patient procedures / operations records
+- Invoices, invoice items, payments and billable services
+- Medication catalogue, inventory, facility stock and stock movements
+- Lab test catalogue, lab orders and results
+- Prescriptions and prescription items
 
-## Sample data and demo
-The base installer loads lookup values. A fresh installation needs
-province, district, and facility rows before the dashboard can list sites.
+## Important implementation notes
+- Uses Microsoft SQL Server syntax and `pyodbc`; it is not a MySQL application.
+- The application expects the tables/columns from the supplied SQL Server schema.
+- `Patient` is a national-level table. Hospital activity is scoped through the relationships in the schema (appointments, encounters, departments, invoices, etc.).
+- `PatientProcedure` records procedures and their responsible medical staff. The current schema does not provide a dedicated operating-theatre schedule or theatre-resource table.
+- Some modules are shared catalogues (for example medications, lab tests and procedure types), while transactional records are scoped to a hospital where the schema supports that relationship.
+- This is a classroom demonstration, not a production clinical system. It does not implement authentication, role permissions, audit logging, clinical safety controls, automatic stock deduction, automatic bed-status changes, or a full financial ledger.
+- Foreign-key dropdowns help users choose existing related records. Add prerequisite records first (for example departments before staff, and encounters before consultations).
 
-DBMS HOSPITAL.sql contains earlier fictional sample data and SSMS tests.
-Review it before running it against the final schema. The final bed
-constraint uses Available, Occupied, and Maintenance. The older demo
-inserts In Service and its occupancy view relies on that label. Adapt
-the older bed statements and occupancy query to the final status model
-before using them with the final checks. Existing incompatible rows
-can prevent Additional_Constraints.sql from installing.
+## Suggested demo sequence
+1. Open a hospital from the national dashboard.
+2. Add departments, then staff.
+3. Add wards and beds.
+4. Register a patient and create an appointment.
+5. Create Department-Service mappings in SSMS (the schema requires the mapping before an encounter can be created).
+6. Create an OPD, IPD or Emergency encounter; then add consultation, diagnosis, prescription or lab order.
+7. For IPD, add an admission against an IPD encounter and a bed.
+8. Record procedures, invoices, invoice items and payments.
+9. Add inventory items, facility stock and stock movements.
 
-For a walkthrough, open a province, choose a facility, and browse its
-modules. Register a fictional patient, book an appointment, and record
-an encounter using a valid DepartmentService pair. Use Transactions
-for admission, discharge, payment, and stock issue. For a payment demo,
-create an invoice and add an invoice item before recording payment.
-Use Reports to review results by facility and date where supported.
 
-## Repository and scope
-Commit the source files, SQL scripts, and .env.example. Keep .env,
-venv/, and __pycache__/ out of the repository. Use fictional data for
-demos and screenshots.
+## December 2026 update
 
-The Flask development server is intended for a local classroom demo.
-The project does not implement application login, role permissions, or
-an audit trail. Use the included report for the database diagrams,
-relations, normalization examples, and SSMS validation results.
+1. Keep your existing `.env` file. Do not replace it with the example file.
+2. Run `Additional_Constraints.sql` in SSMS against the existing `NationalHealthcare` database. Do not rerun `DBMSfinalproj(1).sql` on a database that already has tables.
+3. The invoice workflow is: create an invoice in the hospital's Invoices & Billing module (status is automatically Pending), add one or more records in Invoice Items, then record payments from Transactions. Payments must use `sp_RecordPayment`; direct payment insertion is disabled in the web form.
+4. The payment procedure calculates the invoice total from invoice items, prevents payments above the remaining balance, inserts the payment, and updates invoice status to Partially Paid or Paid.
+5. The Reports revenue section separates invoices issued during the selected period from payments actually received during the selected period.
+6. Extract the updated ZIP over a copy of your project, preserving your current `.env`, then run `venv\Scripts\activate.bat` and `py app.py`.
